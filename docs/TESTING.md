@@ -3,7 +3,7 @@
 Runner: Vitest 4 (`vitest.config.ts`), jsdom, `@testing-library/react`, `fake-indexeddb`. Setup file: `src/test/setup.ts`.
 
 ```sh
-bun test            # whole suite
+bun run test            # whole suite
 bun run test:watch
 ```
 Last reported baseline in project history: **96 tests passing** (see `roadmap.md`). Re-run to confirm; do not trust this number.

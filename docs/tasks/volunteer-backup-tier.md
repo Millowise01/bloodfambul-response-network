@@ -61,7 +61,7 @@ Database-level (run via Lovable/simulator; keep as `test.todo` until verified): 
 - A midwife cannot see another district's volunteers; blood bank sees only volunteers who replied "coming" at their facility.
 - Volunteer messages never contain the woman's name.
 - Response board shows the chip and separate counts; AI guide lists family first, volunteers second, every ID once.
-- `bun run lint` and `bun test` pass; no changes to registration forms, logo or visual design.
+- `bun run lint` and `bun run test` pass; no changes to registration forms, logo or visual design.
 
 ## Open questions for the owner
 - Cap of `(units + 1) * 2` volunteers: acceptable?

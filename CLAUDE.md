@@ -18,10 +18,11 @@ bun install
 bun run dev        # vite dev
 bun run build
 bun run lint
-bun test           # vitest run (all tests, ~96 at last report)
+bun run test       # vitest run (all tests, ~96 at last report)
 bun run test:watch
+# NOTE: never use plain `bun test` — that is Bun's own runner. Always `bun run test` (Vitest).
 ```
-Run `bun run lint` and `bun test` before every commit.
+Run `bun run lint` and `bun run test` before every commit.
 
 ## Hard rules (from AGENTS.md and project decisions)
 1. **Do NOT edit `drizzle/` or `supabase/migrations/` by hand.** Lovable owns the database. Write a DB spec (`docs/tasks/`) and hand it to the Lovable editor. See `docs/LOVABLE_WORKFLOW.md`.

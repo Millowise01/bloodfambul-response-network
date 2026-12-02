@@ -17,7 +17,7 @@ Frontend, server functions, pure logic, tests, docs, and the offline layer — a
 3. **Wait for the migration.** The user applies it in Lovable; it syncs to git.
 4. **Pull and read.** Read the new migration file. Update `docs/DATABASE.md`.
 5. **Implement TypeScript** against the real schema. Regenerated `types.ts` will include new columns.
-6. **Turn pending tests (`test.todo`) into real tests**, run `bun run lint` and `bun test`.
+6. **Turn pending tests (`test.todo`) into real tests**, run `bun run lint` and `bun run test`.
 
 If a Lovable connection or the Lovable MCP is available in your session, you can send the prompt yourself; otherwise ask the user to paste it. Never apply SQL to the live database by other means.
 
