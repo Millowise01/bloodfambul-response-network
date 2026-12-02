@@ -30,3 +30,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment: values live only on your machine or host. List names in .env.example.
+.env
+.env.*
+!.env.example
+
+# Supabase CLI local state (project link, temp files)
+supabase/.temp/
+supabase/.branches/
