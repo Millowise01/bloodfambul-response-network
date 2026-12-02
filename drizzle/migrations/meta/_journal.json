@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795704753367,
+      "tag": "0000_bloodfambul_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795704877162,
+      "tag": "0001_bloodfambul_workflows",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795705310641,
+      "tag": "0002_tighten_function_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795706813358,
+      "tag": "0003_offline_registration_and_ai_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795773023517,
+      "tag": "0004_volunteer_donors_and_krio_templates",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795960029828,
+      "tag": "0005_children_register",
+      "breakpoints": true
+    }
+  ]
+}

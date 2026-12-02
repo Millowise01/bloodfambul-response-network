@@ -1,0 +1,20 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Smartphone, Send, Search, MessageSquare } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useData, useAction, PageTitle, Chip } from './shared';
+import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
+export function Simulator(){
+ const {data}=useData();const {run,busy}=useAction();const [phone,setPhone]=useState(''),[text,setText]=useState(''),[search,setSearch]=useState('');
+ const client=useQueryClient();
+ useEffect(()=>{
+  if(!phone)return;
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  const channel=supabase.channel(`phone-${phone}-${Math.random().toString(36).slice(2)}`).on('postgres_changes',{event:'INSERT',schema:'public',table:'message_log',filter:`phone=eq.${phone}`},()=>{if(timer)clearTimeout(timer);timer=setTimeout(()=>void client.invalidateQueries({queryKey:['bloodfambul']}),150);}).subscribe();
+  return()=>{if(timer)clearTimeout(timer);void supabase.removeChannel(channel);};
+ },[phone,client]);
+ useEffect(()=>{if(data&&!phone)setPhone(data.messages.at(-1)?.phone??data.donors[0]?.phone??'');},[data,phone]);
+ if(!data)return null;const phones=[...new Set([...data.messages.map(m=>m.phone),...data.donors.map(d=>d.phone)])];const donor=data.donors.find(d=>d.phone===phone);const messages=data.messages.filter(m=>m.phone===phone);async function send(value:string){if(!value.trim())return;const result=await run('inbound',{phone,text:value},'Reply received');if(result)setText('');}
+ function submit(e:FormEvent){e.preventDefault();void send(text);}
+ return <><PageTitle title="Phone simulator" subtitle="Fictional donor conversations · No real SMS or calls are sent."><Chip tone="warning"><Smartphone size={13}/>Simulator active</Chip></PageTitle><div className="phone-layout"><aside><div className="search-box mb-4"><Search size={15}/><input aria-label="Search donor conversations" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Donor name or phone…"/></div><div className="phone-list">{phones.filter(p=>`${p} ${data.donors.find(d=>d.phone===p)?.full_name??''}`.toLowerCase().includes(search.toLowerCase())).map(p=>{const d=data.donors.find(d=>d.phone===p),last=data.messages.filter(m=>m.phone===p).at(-1);return <Button variant={phone===p?'secondary':'ghost'} className="justify-start h-auto w-full text-left py-4 mb-1 whitespace-normal" key={p} onClick={()=>setPhone(p)}><span className="initial-avatar shrink-0"><MessageSquare size={15}/></span><div className="min-w-0"><div className="text-xs font-semibold">{d?.full_name??p}</div><div className="text-[10px] opacity-70 mt-1">{p}</div><p className="text-[10px] opacity-70 mt-1 truncate max-w-40">{last?.body??'No messages yet'}</p></div></Button>;})}</div></aside><section className="phone-chat"><div className="phone-chat-header"><h2 className="font-semibold text-lg">{donor?.full_name??'Select a donor'}</h2><p className="text-xs opacity-75">{phone} · {donor?.preferred_channel==='voice'?'Voice + keypad':'SMS'}</p></div><div className="chat-stream">{messages.map(m=><div className={`chat-bubble ${m.direction}`} key={m.id}><p>{m.body}</p><p className="text-[9px] opacity-60 text-right mt-2">{m.direction==='inbound'?'Donor':'BloodFambul'} · {new Date(m.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</p></div>)}{messages.length===0&&<div className="empty-state">No conversation yet.</div>}</div><div className="p-5 border-t"><div className="flex flex-wrap gap-2 mb-4">{['YES','NO','1','2','STOP'].map(reply=><Button key={reply} variant="outline" disabled={busy||!phone} onClick={()=>send(reply)}>{reply}</Button>)}</div><form onSubmit={submit} className="flex gap-3"><input aria-label="Inbound donor reply" value={text} onChange={e=>setText(e.target.value)} placeholder="Type a donor reply…"/><Button disabled={busy||!phone||!text.trim()} type="submit"><Send/>Send reply</Button></form></div></section></div></>;
+}

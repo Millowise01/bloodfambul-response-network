@@ -1,0 +1,11 @@
+# BloodFambul
+- [x] Apply secure schema, fictional records, and transactional messaging/escalation.
+- [x] Provision four role-scoped demo accounts.
+- [x] Build branded mobile-first staff screens, registration, response board, simulator, dashboard, and administration.
+- [x] Add compatibility tests and validate the demo workflow (71 tests passed).
+- [x] Add installation icons and offline registration support; local draft persistence/recovery verified. Published installation and offline app-shell behaviour remain unverified until publication.
+- [x] Test the exact ANC → simulator → ward → timed escalation → blood bank → dashboard sequence, verify audit records and target/stand-down logic, and list fixes.
+- [x] Polish 360px midwife navigation, profile action, status chips, loading states and response board; verify coming-reply sound/vibration calls, preference persistence, no duplicate alerts, and phone layouts. All 76 tests passed; physical Android sound/vibration remains device-dependent.
+- [x] Add account-scoped IndexedDB registration queue, offline donor records, connection banner and automatic duplicate-safe sync; browser save → reconnect → read-back and concurrent duplicate tests passed.
+- [x] Complete guarded published app-shell caching with a revisioned public-shell fallback; offline donor profiles and response boards verified with warmed preview screens and zero preview workers. Cold offline reopening needs verification after publication.
+- [x] Add authenticated AI donor calling guide with group, units and urgency, deterministic safety filters and concise model explanations; live Gateway call returned nine verified donors, with no runtime errors. All 96 regression tests passed.- [x] Volunteer donor registration, EN/Krio giving-blood page, Krio template fallbacks, logo lockup
