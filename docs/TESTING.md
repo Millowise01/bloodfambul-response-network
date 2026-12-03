@@ -3,10 +3,17 @@
 Runner: Vitest 4 (`vitest.config.ts`), jsdom, `@testing-library/react`, `fake-indexeddb`. Setup file: `src/test/setup.ts`.
 
 ```sh
-bun run test            # whole suite
+bun run test               # unit tests only (no network, no database)
 bun run test:watch
+bun run test:integration   # src/**/*.integration.test.ts against a real Supabase project
 ```
-Last reported baseline in project history: **96 tests passing** (see `roadmap.md`). Re-run to confirm; do not trust this number.
+Baseline on 2026-12-03: **101 unit tests passing** (7 files). Re-run to confirm.
+
+## Unit vs integration tests
+- `vitest.config.ts` excludes `src/**/*.integration.test.ts`. `vitest.integration.config.ts` runs only those, with a 60 s timeout.
+- Integration tests sign in as the demo staff accounts and **write fictional records**. They need `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `DEMO_PASSWORD`, and skip if any is missing. The integration config loads `.env` itself (`bun run` does not pass it to Vitest); values set in the shell win.
+- Target a local stack (`npx supabase start`, then `npx supabase db reset` to apply `supabase/migrations/`, create the demo users and run `supabase/demo/assign-demo-roles.sql`) or a dedicated test project.
+- The config **refuses to run against the live project** (`xpmgogbwazutsrypxvvu`) unless `ALLOW_LIVE_INTEGRATION=1` is set, which needs the owner's approval.
 
 ## Existing test files
 | File | Covers (from file names; open the file for detail) |
