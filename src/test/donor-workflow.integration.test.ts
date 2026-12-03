@@ -1,11 +1,11 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { describe, it, expect } from 'vitest';
 import type { Database, Json } from '@/integrations/supabase/types';
-const url=process.env['SUPABASE_URL'],key=process.env['SUPABASE_PUBLISHABLE_KEY'],secret=process.env['SUPABASE_SERVICE_ROLE_KEY'];
+const url=process.env['SUPABASE_URL'],key=process.env['SUPABASE_PUBLISHABLE_KEY'],secret=process.env['SUPABASE_SERVICE_ROLE_KEY'],demoPassword=process.env['DEMO_PASSWORD'];
 function client(k:string){if(!url)throw new Error('Missing test backend');return createClient<Database>(url,k,{auth:{persistSession:false,autoRefreshToken:false,storageKey:`test-${crypto.randomUUID()}`},global:{fetch:(input,init)=>{const headers=new Headers(init?.headers);if(k.startsWith('sb_')&&headers.get('Authorization')===`Bearer ${k}`)headers.delete('Authorization');headers.set('apikey',k);return fetch(input,{...init,headers});}}});}
-async function login(email:string){if(!key)throw new Error('Missing test key');const c=client(key);const {error}=await c.auth.signInWithPassword({email,password:'Demo1234!'});if(error)throw error;return c;}
+async function login(email:string){if(!key)throw new Error('Missing test key');const c=client(key);const {error}=await c.auth.signInWithPassword({email,password:demoPassword??''});if(error)throw error;return c;}
 async function action(c:SupabaseClient<Database>,kind:string,payload:Record<string,Json>){const {data,error}=await c.rpc('bf_action',{kind,payload});if(error)throw error;return data as {id:string};}
-describe.skipIf(!url||!key||!secret)('Cloud donor workflow regression',()=>{
+describe.skipIf(!url||!key||!secret||!demoPassword)('Cloud donor workflow regression',()=>{
  it('protects roles, ranks A-negative donors, respects three-donor target and sends stand-down exactly once',async()=>{
   if(!secret)throw new Error('Missing test credential');
   const anc=await login('anc@demo.bf'),ward=await login('ward@demo.bf'),bank=await login('bank@demo.bf'),admin=await login('admin@demo.bf'),service=client(secret);

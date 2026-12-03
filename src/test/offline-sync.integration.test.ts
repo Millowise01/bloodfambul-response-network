@@ -2,13 +2,13 @@ import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import type { Database } from '@/integrations/supabase/types';
 import { registrationFixture } from './offline-fixture';
-const url=process.env['SUPABASE_URL'],key=process.env['SUPABASE_PUBLISHABLE_KEY'],secret=process.env['SUPABASE_SERVICE_ROLE_KEY'];
+const url=process.env['SUPABASE_URL'],key=process.env['SUPABASE_PUBLISHABLE_KEY'],secret=process.env['SUPABASE_SERVICE_ROLE_KEY'],demoPassword=process.env['DEMO_PASSWORD'];
 function client(k:string){if(!url)throw new Error('Missing test backend');return createClient<Database>(url,k,{auth:{persistSession:false,autoRefreshToken:false,storageKey:`queued-test-${crypto.randomUUID()}`},global:{fetch:(input,init)=>{const h=new Headers(init?.headers);if(k.startsWith('sb_')&&h.get('Authorization')===`Bearer ${k}`)h.delete('Authorization');h.set('apikey',k);return fetch(input,{...init,headers:h});}}});}
-describe.skipIf(!url||!key||!secret)('Cloud offline registration sync',()=>{
+describe.skipIf(!url||!key||!secret||!demoPassword)('Cloud offline registration sync',()=>{
  it('deduplicates clinic codes, donor phones, pledges and messages even on concurrent retries',async()=>{
   if(!key||!secret)throw new Error('Missing test backend');
   const anc=client(key),ward=client(key),service=client(secret);
-  const a=await anc.auth.signInWithPassword({email:'anc@demo.bf',password:'Demo1234!'}),b=await ward.auth.signInWithPassword({email:'ward@demo.bf',password:'Demo1234!'});if(a.error||b.error)throw new Error('Demo sign in failed');
+  const a=await anc.auth.signInWithPassword({email:'anc@demo.bf',password:demoPassword??''}),b=await ward.auth.signInWithPassword({email:'ward@demo.bf',password:demoPassword??''});if(a.error||b.error)throw new Error('Demo sign in failed');
   const suffix=String(Date.now()).slice(-8),code=`BF-QUEUE-${suffix}`,phones=registrationFixture.donors.map((_,i)=>`+23297${suffix}${i}`);
   const payload={...registrationFixture,clinic_code:code,donors:registrationFixture.donors.map((d,i)=>({...d,phone:phones[i]??''}))};
   try{
