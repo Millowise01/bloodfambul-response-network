@@ -10,7 +10,7 @@ BloodFambul is a mobile-first staff web app for Sierra Leone maternity care. Ant
 Safety stance (never weaken): BloodFambul only helps staff **reach** donors. It is never a transfusion or compatibility decision. The blood bank screens and cross-matches every donation. Donors are never paid.
 
 ## Stack
-TanStack Start (React 19, Vite 8, TypeScript) · Tailwind 4 + shadcn/ui · Supabase via Lovable Cloud (Postgres, Auth, Realtime) · Vercel AI SDK to Lovable's AI gateway · `idb` (IndexedDB) offline queue · `vite-plugin-pwa` · Vitest · Bun.
+TanStack Start (React 19, Vite 8, TypeScript) · Tailwind 4 + shadcn/ui · own Supabase project `xpmgogbwazutsrypxvvu` (Postgres, Auth, Realtime, pg_cron) · Vercel AI SDK to OpenAI (Responses API, server-only) · `idb` (IndexedDB) offline queue · `vite-plugin-pwa` · Vitest · Bun.
 
 ## Commands
 ```sh
@@ -18,17 +18,17 @@ bun install
 bun run dev        # vite dev
 bun run build
 bun run lint
-bun run test       # vitest run (all tests, ~96 at last report)
+bun run test       # vitest run (101 unit tests at last report)
 bun run test:watch
 # NOTE: never use plain `bun test` — that is Bun's own runner. Always `bun run test` (Vitest).
 ```
 Run `bun run lint` and `bun run test` before every commit.
 
 ## Hard rules (from AGENTS.md and project decisions)
-1. **Do NOT edit `drizzle/` or `supabase/migrations/` by hand.** Lovable owns the database. Write a DB spec (`docs/tasks/`) and hand it to the Lovable editor. See `docs/LOVABLE_WORKFLOW.md`.
-2. Never edit generated files: `src/routeTree.gen.ts`, `src/integrations/supabase/types.ts`, `src/integrations/supabase/cron-auth.ts` and anything whose header says "automatically generated". `drizzle/schema.ts` is intentionally empty.
-3. Keep AI calls server-side on Lovable's gateway. `LOVABLE_API_KEY` never reaches browser code. Never read, print or commit `.env`. No secrets in the repo.
-4. Never rewrite pushed git history (no force push, rebase, amend or squash of pushed commits). Work on a branch; keep it buildable. Commits sync back to Lovable.
+1. **Database changes are new migrations in `supabase/migrations/`**, applied with the Supabase CLI (`--dry-run` first, owner approves, then `db push --remote`). Never edit a pushed migration; fix forward. `drizzle/` is frozen history: never edit it. See `docs/LOVABLE_WORKFLOW.md` (now the Supabase CLI workflow).
+2. Never hand-edit generated files: `src/routeTree.gen.ts` (router plugin) and `src/integrations/supabase/types.ts` (regenerate with `supabase gen types`). `cron-auth.ts` and the other files in `src/integrations/supabase/` are now project-owned and may be edited. `drizzle/schema.ts` is intentionally empty.
+3. Keep AI calls server-side (`src/lib/ai/*.server.ts`). `OPENAI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` and `DEMO_PASSWORD` never reach browser code; only `VITE_*` values do. Never read, print or commit `.env`. No secrets in the repo.
+4. Never rewrite pushed git history (no force push, rebase, amend or squash of pushed commits). Work on a branch; keep it buildable.
 5. **Children are never donors or message recipients** (`children` table, guardian contact only).
 6. Staff-only screens live under `src/routes/_authenticated/`. Public sign-in is `/` and `/auth`.
 7. Roles live only in `user_roles`, never in profile data.
@@ -46,8 +46,8 @@ Run `bun run lint` and `bun run test` before every commit.
 | Offline | `src/lib/offline-store.ts`, `offline-sync.ts`, `offline-registration.ts` |
 | AI plumbing | `src/lib/ai/*.server.ts` |
 | Supabase wiring | `src/integrations/supabase/` |
-| Cron endpoint | `src/routes/api/public/jobs/escalate.ts` |
-| DB migrations (read-only for us) | `drizzle/migrations/0000`–`0005` |
+| Escalation schedule | `pg_cron` job `bf-tick` (every minute); manual/backup endpoint `src/routes/api/public/jobs/escalate.ts` (`CRON_SECRET`) |
+| DB migrations (source of truth) | `supabase/migrations/` · frozen history: `drizzle/migrations/0000`–`0005` · demo setup SQL: `supabase/demo/` |
 | Roadmap | `roadmap.md`, `docs/BACKLOG.md` |
 
 ## Docs index
@@ -57,7 +57,7 @@ Run `bun run lint` and `bun run test` before every commit.
 - `docs/SECURITY_AND_PRIVACY.md` — roles, data handling, known risks
 - `docs/CONVENTIONS.md` — code style and patterns
 - `docs/TESTING.md` — how tests are organised and what is untested
-- `docs/LOVABLE_WORKFLOW.md` — how to change the database
+- `docs/LOVABLE_WORKFLOW.md` — how to change the database (Supabase CLI; old file name)
 - `docs/DECISIONS.md` — decision log
 - `docs/BACKLOG.md` and `docs/tasks/` — planned work with specs
 
@@ -65,4 +65,5 @@ Run `bun run lint` and `bun run test` before every commit.
 - Investigate first (read-only), then post a short plan listing every file, function, policy and migration you will touch, and wait for approval on anything non-trivial.
 - Prefer small commits with clear messages. Mention any DB spec you produced.
 - If the repo contradicts these docs, say so and stop to ask. Docs can drift; the code and migrations are the truth.
-- After a Lovable migration lands, re-read the new migration and update `docs/DATABASE.md`.
+- After a migration is pushed, regenerate `types.ts`, run the advisors and update `docs/DATABASE.md`.
+- Run integration tests (`src/test/*.integration.test.ts`) only against a local stack or a dedicated test project, never the live project without the owner's go-ahead.
