@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -23,6 +23,7 @@ export type Database = {
           status: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           feature: string
@@ -52,6 +53,7 @@ export type Database = {
           sent_at: string
           step: number
         }
+        ComputedFields: never
         Insert: {
           channel: string
           delivery_status?: string
@@ -98,6 +100,7 @@ export type Database = {
           table_name: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -140,6 +143,7 @@ export type Database = {
           rh: string
           sex: string
         }
+        ComputedFields: never
         Insert: {
           age: number
           blood_group?: string
@@ -198,6 +202,7 @@ export type Database = {
           sex: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           blood_group?: string
@@ -247,6 +252,7 @@ export type Database = {
           units_needed: number
           woman_id: string
         }
+        ComputedFields: never
         Insert: {
           closed_at?: string | null
           created_at?: string
@@ -304,6 +310,7 @@ export type Database = {
           name: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           district: string
@@ -331,6 +338,7 @@ export type Database = {
           phone: string
           related_request_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -368,6 +376,7 @@ export type Database = {
           pledge_status: string
           woman_id: string
         }
+        ComputedFields: never
         Insert: {
           backup?: boolean
           confirmed_at?: string | null
@@ -412,6 +421,7 @@ export type Database = {
           full_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           facility_id?: string | null
@@ -446,6 +456,7 @@ export type Database = {
           tested_group: string | null
           tested_rh: string | null
         }
+        ComputedFields: never
         Insert: {
           alert_id: string
           arrived_at?: string | null
@@ -501,8 +512,9 @@ export type Database = {
           step2_minutes: number
           step3_minutes: number
           step4_minutes: number
-          templates: Json
+          templates: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           demo_mode?: boolean
@@ -511,7 +523,7 @@ export type Database = {
           step2_minutes?: number
           step3_minutes?: number
           step4_minutes?: number
-          templates?: Json
+          templates?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -521,7 +533,7 @@ export type Database = {
           step2_minutes?: number
           step3_minutes?: number
           step4_minutes?: number
-          templates?: Json
+          templates?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -531,6 +543,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -561,6 +574,7 @@ export type Database = {
           rh: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           age: number
           anc_facility_id: string
@@ -618,7 +632,7 @@ export type Database = {
     }
     Functions: {
       bf_action: { Args: { kind: string; payload: Json }; Returns: Json }
-      bf_data: { Args: never; Returns: Json }
+      bf_data: { Args: Record<PropertyKey, never>; Returns: Json }
       bf_escalate: {
         Args: { force_next?: boolean; rid: string }
         Returns: undefined
@@ -631,7 +645,7 @@ export type Database = {
         Returns: undefined
       }
       bf_template: { Args: { kind: string; lang?: string }; Returns: string }
-      bf_tick: { Args: never; Returns: undefined }
+      bf_tick: { Args: Record<PropertyKey, never>; Returns: undefined }
       call_rank: {
         Args: { dg: string; dr: string; wg: string; wr: string }
         Returns: string
@@ -645,7 +659,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      staff_facility: { Args: never; Returns: string }
+      staff_facility: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       app_role: "anc_midwife" | "ward_midwife" | "blood_bank" | "admin"

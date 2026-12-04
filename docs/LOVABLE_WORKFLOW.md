@@ -1,37 +1,32 @@
-# Working with Lovable (database and managed pieces)
+# Database workflow (Supabase CLI)
 
-This repo is synced with a Lovable project. Commits pushed to the connected branch appear in the Lovable editor, and Lovable's changes appear in git.
+> This file kept its old name so existing links still work. Since 2026-12-03 the project no longer uses Lovable (see `DECISIONS.md` D12). The database is our own Supabase project, ref `xpmgogbwazutsrypxvvu`, and changes go through migrations and the Supabase CLI, not a chat editor.
 
-## What Lovable owns (do not hand-edit)
-- `drizzle/` and `supabase/migrations/`: schema, SQL functions, RLS policies, seed data.
-- Generated files: `src/routeTree.gen.ts`, `src/integrations/supabase/types.ts`, `src/integrations/supabase/cron-auth.ts`, and any file with an "automatically generated" header.
-- Secrets and connectors (managed in Lovable; keep `LOVABLE_API_KEY` server-side).
-- AI gateway calls (keep on Lovable's gateway).
-
-## What Claude Code can do directly
-Frontend, server functions, pure logic, tests, docs, and the offline layer — all of `src/` that is not generated.
+## Source of truth
+- `supabase/migrations/` holds every schema change, applied in timestamp order. It is the only place to change the schema, functions, RLS policies or seed data.
+- `drizzle/migrations/0000–0005` are **frozen history** (the Lovable-era SQL). Their content was copied byte for byte into `supabase/migrations/`. Do not edit or add files in `drizzle/`.
+- Never edit a migration that has been pushed. Fix forward with a new one.
+- `supabase/demo/` holds one-off SQL for demo setup (e.g. role assignment). It is not a migration.
 
 ## Changing the database (the loop)
-1. **Spec it.** Write `docs/tasks/<name>.md` with: purpose, tables/columns, exact function behaviour, RLS rules per role, audit requirements, templates, backfill, and acceptance tests. Be explicit about security (who may read/write what).
-2. **Hand it to Lovable.** End the spec with a "Lovable prompt" block the user can paste into the Lovable editor chat. The prompt should ask Lovable to give a plan first and wait for approval.
-3. **Wait for the migration.** The user applies it in Lovable; it syncs to git.
-4. **Pull and read.** Read the new migration file. Update `docs/DATABASE.md`.
-5. **Implement TypeScript** against the real schema. Regenerated `types.ts` will include new columns.
-6. **Turn pending tests (`test.todo`) into real tests**, run `bun run lint` and `bun run test`.
+1. **Plan it.** For anything non-trivial, write `docs/tasks/<name>.md`: purpose, tables/columns, exact function behaviour, RLS per role, audit, templates, backfill, acceptance tests. Get approval.
+2. **Write the migration.** `npx supabase migration new <name>` creates `supabase/migrations/<timestamp>_<name>.sql`.
+   - New functions: `REVOKE`/`GRANT EXECUTE` explicitly. Default privileges no longer give `PUBLIC` execute (migration `20261203100000`), so a function nobody is granted is callable only by `postgres`. Grant `authenticated` only for RPCs the app calls; `service_role` for server-only ones.
+   - New tables: enable RLS, grant explicitly, add policies per role.
+3. **Dry run.** `npx supabase db push --dry-run --remote`. Show the plan to the owner.
+4. **Apply** after approval: `npx supabase db push --remote`.
+5. **Verify** (read-only): `npx supabase db query --remote --read-only "<sql>"` and `npx supabase db advisors --remote`. Fix any new security finding with another migration.
+6. **Regenerate types:** `npx supabase gen types --lang typescript --schema public --remote > src/integrations/supabase/types.ts`, then `npx tsc --noEmit -p .`.
+7. **Update `docs/DATABASE.md`**, implement TypeScript, turn `test.todo` into real tests, run `bun run lint` and `bun run test`.
 
-If a Lovable connection or the Lovable MCP is available in your session, you can send the prompt yourself; otherwise ask the user to paste it. Never apply SQL to the live database by other means.
+CLI notes (Supabase CLI 3.x): commands target a local Docker stack by default, so **always pass `--remote`** for the hosted project. `npx supabase login` and `npx supabase link --project-ref xpmgogbwazutsrypxvvu` are run by the owner; the link lives in `supabase/.temp/` (gitignored). Agents must not run write statements with `--yes` without the owner's go-ahead.
+
+## Escalation schedule
+`pg_cron` runs `SELECT public.bf_tick()` every minute (job `bf-tick`, migration `20261203090000`). Check runs with `SELECT * FROM cron.job_run_details ORDER BY start_time DESC LIMIT 5`. `POST /api/public/jobs/escalate` with `Authorization: Bearer $CRON_SECRET` is a manual/backup trigger only.
+
+## Secrets and environment
+Values live in `.env` (gitignored) locally and in the host's secret store later. `.env.example` lists names only. Never read, print or commit `.env`. Server-only: `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `CRON_SECRET`, `DEMO_PASSWORD`. Only `VITE_*` values reach the browser, so only the URL and publishable key may use that prefix.
 
 ## Git safety
-- Work on a branch. Never force-push or rewrite pushed commits (it destroys history on Lovable's side).
-- Keep the branch buildable at every commit.
-
-## Prompt template for Lovable
-```
-<One-sentence goal.> Do not change <things to leave alone>.
-Read first: <functions, policies, files>.
-1. <DB change with exact rules>
-2. <Security / RLS>
-3. <Audit>
-4. <Tests to run>
-Before you build, give me a short plan listing every function, policy, migration and file you will change. Wait for my go-ahead.
-```
+- Work on a branch. Never force-push or rewrite pushed commits.
+- Keep every commit buildable; run `bun run lint` and `bun run test` first.

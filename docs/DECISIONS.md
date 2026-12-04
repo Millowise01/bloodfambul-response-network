@@ -26,7 +26,7 @@ Gateway Responses only; deterministic eligibility and compatibility filters firs
 ## D8 — Volunteer donors and children *(from AGENTS.md)*
 Volunteers are `donors` rows (`donor_type='volunteer'`, age 18–65, no linked mother) created by `bf_register_volunteer`. Children live in `children` (guardian contact only) and are never donors or message recipients.
 
-## D9 — Database changes go through Lovable
+## D9 — Database changes go through Lovable *(superseded by D12)*
 Reason: Lovable manages schema, migrations and generated files; hand edits get overwritten or break sync. Consequence: Claude Code writes specs (`docs/tasks/`) and TypeScript; see `LOVABLE_WORKFLOW.md`.
 
 ## D10 — Volunteer backup tier at escalation step 3 *(proposed, pending Lovable)*
@@ -34,3 +34,6 @@ Reason: step 3 is where family backups and unknown-group donors are already cont
 
 ## D11 — Volunteers scoped by district via a facility column *(proposed)*
 Add `donors.facility_id`, set from the registering staff member's facility, so no registration form changes are needed. Volunteers without a facility are never alerted.
+
+## D12 — Own Supabase project; `supabase/migrations/` is the source of truth (2026-12-03)
+Reason: the project left Lovable Cloud for Supabase project `xpmgogbwazutsrypxvvu`, and Lovable access is gone. Consequences: schema changes are new files in `supabase/migrations/`, applied with the Supabase CLI (`supabase db push`). Never edit an applied migration; fix forward with a new one. `drizzle/migrations/0000–0005` are frozen history: the same SQL was copied byte for byte into `supabase/migrations/` with timestamps from drizzle's journal. Do not add or change files in `drizzle/`. Escalation (`bf_tick`) is scheduled by `pg_cron` inside the database; `/api/public/jobs/escalate` stays as a manual or backup trigger guarded by `CRON_SECRET`. Supersedes D9.

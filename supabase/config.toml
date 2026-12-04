@@ -1,1 +1,4 @@
-project_id = "ebuuaavjjxewahqrorjl"
+# Supabase CLI config. The remote project (ref xpmgogbwazutsrypxvvu) is set by
+# `supabase link`, which stores it in supabase/.temp/ (gitignored).
+# project_id only names the local development stack.
+project_id = "bloodfambul-response-network"
